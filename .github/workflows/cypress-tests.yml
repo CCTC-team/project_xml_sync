@@ -220,7 +220,6 @@ jobs:
       contents: write       # force-push the accumulated site to the pages-store branch
       pages: write          # publish to Pages
       id-token: write       # OIDC token deploy-pages uses to authenticate
-      actions: read         # see this run's artifacts, to wait for the Pages artifact
     # Pages allows only one in-flight deployment; serialise (don't cancel) so
     # overlapping runs don't clobber each other mid-deploy.
     concurrency:
@@ -228,7 +227,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -362,23 +361,22 @@ jobs:
         with:
           path: site
 
-      # deploy-pages looks the artifact up by name straight away and does not retry. The run's artifact list can
-      # lag the upload, so a deploy started milliseconds later sometimes finds nothing and fails with
-      # 'No artifacts named "github-pages" were found' (seen in source_data_verification runs 49568536381 and
-      # 49817946603). Wait until it is listed.
-      - name: Wait for the Pages artifact to be listed
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for attempt in $(seq 1 30); do
-            n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages" \
-                  --jq '.total_count' 2>/dev/null || echo 0)
-            if [ "${n:-0}" -ge 1 ]; then echo "github-pages artifact listed (attempt $attempt)"; exit 0; fi
-            echo "github-pages artifact not listed yet (attempt $attempt); waiting..."; sleep 2
-          done
-          # let deploy-pages try anyway and report its own error
-          echo "::warning::github-pages artifact still not listed after 60 seconds"
-
+      # deploy-pages looks the artifact up through the internal artifact service straight after the upload and
+      # does not retry. That list can lag the upload, so the deploy sometimes fails with 'No artifacts named
+      # "github-pages" were found' (source_data_verification 49568536381, 49817946603; redcap_cypress 49835393167).
+      # Polling the REST artifact list first is not enough: it can show the artifact while the internal one does
+      # not yet. So let the first deploy fail softly and deploy again after a pause; only a second failure fails
+      # the job.
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Wait before retrying the deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 20
+
+      - name: Deploy to GitHub Pages (retry)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
