@@ -18,11 +18,11 @@ Feature: E.130.800 - The system shall support the ability to apply the selected 
     Then I should see "Project XML Sync - v1.0.0"
 
     # Move the project to production
-    When I click on the link labeled "Project Setup"
+    When I click on the link labeled "Setup"
     And I click on the button labeled "Move project to production"
-    And I click on the radio labeled "Keep ALL data saved so far" in the dialog box
-    And I click on the button labeled "YES, Move to Production Status" in the dialog box
-    Then I should see "Project status: Production"
+    And I click on the radio labeled "Keep ALL data saved so far"
+    And I click on the button labeled "YES, Move to Production Status"
+    Then I should see "Project status:  Production"
 
     When I click on the link labeled "Project XML Sync"
     And I upload a "xml" format file located at "fixtures/cdisc_files/E130_amended.xml", by clicking the button near "Select the Project XML file" to browse for the file, and clicking the button labeled "Upload and compare" to upload the file
@@ -30,7 +30,9 @@ Feature: E.130.800 - The system shall support the ability to apply the selected 
     # Mapping, repeating setup and survey of the new instrument wait for the draft to be approved
     And I should see "Available after the drafted instrument is approved"
 
-    When I click on the button labeled "Apply selected changes"
+    # REDCap ignores a form submit until it has added its CSRF token, shortly after the page loads
+    When I wait for 2 seconds
+    And I click on the button labeled "Apply selected changes"
     Then I should see "Results"
     And I should see "change(s) applied"
     And I should see "Field changes are in Draft Mode"
@@ -47,7 +49,7 @@ Feature: E.130.800 - The system shall support the ability to apply the selected 
     And I should see "[identifier] > 10"
     When I click on the link labeled "Alerts & Notifications"
     Then I should see "New AE alert"
-    When I click on the link labeled "Project Setup"
+    When I click on the link labeled "Setup"
     And I click on the button labeled "Define My Events"
     Then I should see "Event 4"
 
@@ -57,14 +59,17 @@ Feature: E.130.800 - The system shall support the ability to apply the selected 
     And I click on the link labeled "E.130.800"
     And I click on the link labeled "Designer"
     And I click on the button labeled "Submit Changes for Review"
-    And I click on the button labeled "Submit" in the dialog box
+    And I click on the button labeled "Submit"
     Then I should see "Changes Were Made Automatically"
+    And I click on the button labeled "Close"
 
     When I click on the link labeled "Project XML Sync"
     Then I should see "Comparing with E130_amended.xml"
     And I should NOT see "Available after the drafted instrument is approved"
     And I should see "event_1_arm_1 -> adverse_events"
-    When I click on the button labeled "Apply selected changes"
+    # REDCap ignores a form submit until it has added its CSRF token, shortly after the page loads
+    When I wait for 2 seconds
+    And I click on the button labeled "Apply selected changes"
     Then I should see "change(s) applied"
 
     # Only the unticked (opt-in) removals are left

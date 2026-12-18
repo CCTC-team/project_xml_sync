@@ -26,14 +26,19 @@ Feature: E.130.900 - The system shall list items that exist in the project but n
     And I should see "ae_term"
     And I should see "AE grade missing"
     # The base XML has no alerts/surveys sections: the user is warned
-    And I should see "The uploaded XML has no \"Alerts & notifications\" section"
+    And I should see 'The uploaded XML has no "Alerts & notifications" section'
     # Surveys are never deleted by the module
     And I should see "Surveys are never deleted here"
     # Alerts are deactivated, not deleted
     And I should see "The alert is deactivated (not permanently deleted)"
 
     # Applying the default selection removes nothing
-    When I click on the button labeled "Apply selected changes"
+    # Scroll down to the list of differences first: the Apply button stays at the bottom of that list, and until it
+    # is on screen the step below matches the same words in the page's introduction instead
+    Then I should see a link labeled "select all"
+    # REDCap ignores a form submit until it has added its CSRF token, shortly after the page loads
+    When I wait for 2 seconds
+    And I click on the button labeled "Apply selected changes"
     Then I should see "change(s) applied"
     When I click on the link labeled "Data Quality"
     Then I should see "AE grade missing"

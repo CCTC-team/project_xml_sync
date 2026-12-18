@@ -1,4 +1,4 @@
-Feature: E.130.1200 - The system shall record configuration changes for the Project XML Sync external module (who, when, old->new) to the module's View Logs page.
+Feature: E.130.1200 - The system shall record every configuration change (who changed which setting, when, and from what value to what) for the Project XML Sync external module to the module's View Logs page.
 
   As a REDCap administrator
   I want every configuration change to be written to the module's External Module Logs
