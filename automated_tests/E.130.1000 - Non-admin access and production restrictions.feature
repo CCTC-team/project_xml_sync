@@ -31,11 +31,11 @@ Feature: E.130.1000 - The system shall allow users with Project Design & Setup r
     And I click on the button labeled "Add user"
     Then I should see "successfully added"
 
-    When I click on the link labeled "Project Setup"
+    When I click on the link labeled "Setup"
     And I click on the button labeled "Move project to production"
-    And I click on the radio labeled "Keep ALL data saved so far" in the dialog box
-    And I click on the button labeled "YES, Move to Production Status" in the dialog box
-    Then I should see "Project status: Production"
+    And I click on the radio labeled "Keep ALL data saved so far"
+    And I click on the button labeled "YES, Move to Production Status"
+    Then I should see "Project status:  Production"
     And I logout
 
   Scenario: E.130.1000 - A user without design rights cannot use the module
@@ -52,13 +52,21 @@ Feature: E.130.1000 - The system shall allow users with Project Design & Setup r
     And I click on the link labeled "Project XML Sync"
     And I upload a "xml" format file located at "fixtures/cdisc_files/E130_amended.xml", by clicking the button near "Select the Project XML file" to browse for the file, and clicking the button labeled "Upload and compare" to upload the file
     Then I should see "Differences"
-    And I should see "You need the \"data_quality_design\" user right"
-    And I should see "You need the \"alerts\" user right"
+    And I should see 'You need the "data_quality_design" user right'
+    And I should see 'You need the "alerts" user right'
 
-    When I click on the button labeled "Apply selected changes"
+    # REDCap ignores a form submit until it has added its CSRF token, shortly after the page loads
+    When I wait for 2 seconds
+    And I click on the button labeled "Apply selected changes"
     Then I should see "change(s) applied"
     And I should see "Field changes are in Draft Mode"
-    When I click on the link labeled "Data Quality"
+    And I logout
+
+    # The locked data quality rule was not added (Test_User1 has no Data Quality menu link, so check as an admin)
+    Given I login to REDCap with the user "Test_Admin"
+    When I click on the link labeled "My Projects"
+    And I click on the link labeled "E.130.1000"
+    And I click on the link labeled "Data Quality"
     Then I should NOT see "AE grade missing"
     And I logout
 

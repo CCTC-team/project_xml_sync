@@ -19,6 +19,9 @@ Feature: E.130.1100 - The system shall log every change applied by Project XML S
 
     When I click on the link labeled "Project XML Sync"
     And I upload a "xml" format file located at "fixtures/cdisc_files/E130_amended.xml", by clicking the button near "Select the Project XML file" to browse for the file, and clicking the button labeled "Upload and compare" to upload the file
+    Then I should see "Differences"
+    # REDCap ignores a form submit until it has added its CSRF token, shortly after the page loads
+    When I wait for 2 seconds
     And I click on the button labeled "Apply selected changes"
     Then I should see "change(s) applied"
     And I should see a link labeled "Download the run report (CSV)"
